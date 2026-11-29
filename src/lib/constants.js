@@ -4,26 +4,35 @@ export const APP_NAME = "Feuerwehr Regglisweiler";
 // Offizielle Bezeichnung – steht auf allen Ausdrucken und PDFs.
 export const DRUCK_NAME = "Feuerwehr Dietenheim Abt. Regglisweiler";
 export const APP_VERSION = "2.41";
+// Änderungsliste („Was ist neu“): je Eintrag die Version, in der er dazukam. Gezeigt wird nur, was seit der zuletzt gesehenen Version neu ist.
 export const CHANGELOG = [
-  "Dokument-Scanner: Beim Foto-Hochladen in der Personalakte (Lehrgang-Nachweis) und bei der G26 erkennt die App das Blatt, schneidet es zu und zieht es gerade – die vier Ecken lassen sich mit dem Finger nachziehen, dazu Filter „Dokument“, „Schwarz-Weiß“ oder „Original“",
-  "Dein Profilbild oben auf der Startseite ist größer, damit man dich besser erkennt",
-  "Neue Deko-Motive: zu Ostern ein Korb mit drei bunten Eiern, in der Sommerpause ein Cocktail mit Schirmchen",
-  "Adventskalender: vom 1. bis 24. Dezember jeden Tag ein Türchen mit Spruch, Fotos und Quizfrage – mit Zeitlimit, Punkten und Ranglisten für Einsatzabteilung und Jugendfeuerwehr",
-  "Jahreszeiten-Deko: im Advent, an Ostern und in der Sommerpause ein kleines Motiv im Kopf, im Winter kurz Schnee beim Öffnen – über die Glocke für dich ausschaltbar",
-  "Projekte: Bei „Wer sieht das Projekt?“ lassen sich Ausschuss und Beteiligte Personen zusammen anhaken",
-  "Aufgaben: neuer Status „Verworfen“ mit Begründung (Nachricht an den Auftraggeber); abgeschlossene Aufgaben kann der Zuständige selbst löschen",
-  "Atemschutz: Der Lehrgang „Atemschutzgeräteträger“ in der Personalakte bestimmt Atemschutzträger (G26-Pflicht, Atemschutz-Kachel, Erinnerungen, Statistik) – mit „a.D.“ für außer Dienst; das Häkchen in den Einstellungen entfällt",
-  "Die Bereiche „Atemschutz“ und „Führungskräfte“ ergeben sich automatisch aus der Personalakte (Lehrgang bzw. Gruppenführer/Zugführer, dazu Kommandant, stellv. Kommandant und Admin)",
-  "Termine für mehrere Bereiche: Beim Anlegen einen weiteren Bereich gedrückt halten – mit Rückfrage vor dem Speichern; gemeinsame Zu-/Absageliste",
-  "Projekte: Unterprojekte (eine Ebene) mit Fortschritt, Kostensumme im Hauptprojekt, gemeinsamem Archivieren und Löschen; Beteiligte des Hauptprojekts erben ihre Rechte",
-  "Fotos werden jetzt mit bis zu 1920 Pixeln gespeichert (besser für Beamer und Leinwand)",
-  "Neue Kachel „Verbandbuch“: Erste-Hilfe-Leistungen und Vorfälle dokumentieren, mit Ergänzungen, lückenlosem Protokoll, PDF je Eintrag, Jahresauszug, Auswertung ohne Namen und optionaler Nachfrage nach 3 Tagen (Testphase)",
-  "To-do: Aufgabe antippen zum Öffnen – Status (Offen / In Bearbeitung / Abgeschlossen) und Notiz für den Zuständigen; Push an den Auftraggeber erst bei „Abgeschlossen“",
-  "To-do: Erinnerung als freie Zahl „Tage vorher“ oder als Datum",
-  "To-do: Erinnerung je Aufgabe wählbar – keine, am Fälligkeitstag, 1, 2, 3 oder 7 Tage vorher oder an einem eigenen Datum (immer um 18 Uhr)",
-  "To-do: Die rote Zahl an der Kachel zeigt neue Aufgaben (verschwindet beim Öffnen) und überfällige Aufgaben",
-  "Die Glocke an einer Aufgabe zeigt, wann erinnert wird",
+  { v: "2.41", t: "Dokument-Scanner: Beim Foto-Hochladen in der Personalakte (Lehrgang-Nachweis) und bei der G26 erkennt die App das Blatt, schneidet es zu und zieht es gerade – die vier Ecken lassen sich mit dem Finger nachziehen, dazu Filter „Dokument“, „Schwarz-Weiß“ oder „Original“" },
+  { v: "2.41", t: "Dein Profilbild oben auf der Startseite ist größer, damit man dich besser erkennt" },
+  { v: "2.41", t: "Neue Deko-Motive: zu Ostern ein Korb mit drei bunten Eiern, in der Sommerpause ein Cocktail mit Schirmchen" },
+  { v: "2.40", t: "Adventskalender: vom 1. bis 24. Dezember jeden Tag ein Türchen mit Spruch, Fotos und Quizfrage – mit Zeitlimit, Punkten und Ranglisten für Einsatzabteilung und Jugendfeuerwehr" },
+  { v: "2.40", t: "Jahreszeiten-Deko: im Advent, an Ostern und in der Sommerpause ein kleines Motiv im Kopf, im Winter kurz Schnee beim Öffnen – über die Glocke für dich ausschaltbar" },
+  { v: "2.40", t: "Projekte: Bei „Wer sieht das Projekt?“ lassen sich Ausschuss und Beteiligte Personen zusammen anhaken" },
+  { v: "2.40", t: "Aufgaben: neuer Status „Verworfen“ mit Begründung (Nachricht an den Auftraggeber); abgeschlossene Aufgaben kann der Zuständige selbst löschen" },
+  { v: "2.39", t: "Atemschutz: Der Lehrgang „Atemschutzgeräteträger“ in der Personalakte bestimmt Atemschutzträger (G26-Pflicht, Atemschutz-Kachel, Erinnerungen, Statistik) – mit „a.D.“ für außer Dienst; das Häkchen in den Einstellungen entfällt" },
+  { v: "2.39", t: "Die Bereiche „Atemschutz“ und „Führungskräfte“ ergeben sich automatisch aus der Personalakte (Lehrgang bzw. Gruppenführer/Zugführer, dazu Kommandant, stellv. Kommandant und Admin)" },
+  { v: "2.39", t: "Termine für mehrere Bereiche: Beim Anlegen einen weiteren Bereich gedrückt halten – mit Rückfrage vor dem Speichern; gemeinsame Zu-/Absageliste" },
+  { v: "2.39", t: "Projekte: Unterprojekte (eine Ebene) mit Fortschritt, Kostensumme im Hauptprojekt, gemeinsamem Archivieren und Löschen; Beteiligte des Hauptprojekts erben ihre Rechte" },
+  { v: "2.39", t: "Fotos werden jetzt mit bis zu 1920 Pixeln gespeichert (besser für Beamer und Leinwand)" },
+  { v: "2.38", t: "Neue Kachel „Verbandbuch“: Erste-Hilfe-Leistungen und Vorfälle dokumentieren, mit Ergänzungen, lückenlosem Protokoll, PDF je Eintrag, Jahresauszug, Auswertung ohne Namen und optionaler Nachfrage nach 3 Tagen (Testphase)" },
+  { v: "2.38", t: "To-do: Aufgabe antippen zum Öffnen – Status (Offen / In Bearbeitung / Abgeschlossen) und Notiz für den Zuständigen; Push an den Auftraggeber erst bei „Abgeschlossen“" },
+  { v: "2.37", t: "To-do: Erinnerung als freie Zahl „Tage vorher“ oder als Datum" },
+  { v: "2.37", t: "To-do: Erinnerung je Aufgabe wählbar – keine, am Fälligkeitstag, 1, 2, 3 oder 7 Tage vorher oder an einem eigenen Datum (immer um 18 Uhr)" },
+  { v: "2.37", t: "To-do: Die rote Zahl an der Kachel zeigt neue Aufgaben (verschwindet beim Öffnen) und überfällige Aufgaben" },
+  { v: "2.37", t: "Die Glocke an einer Aufgabe zeigt, wann erinnert wird" },
 ];
+const versionTeile = (v) => String(v || "").split(".").map((x) => parseInt(x, 10) || 0);
+const versionVergleich = (a, b) => { const x = versionTeile(a), y = versionTeile(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+// Texte der Änderungen seit `gesehen` (bis einschließlich aktueller Version). Ohne bekannte Version: nur die aktuelle Version.
+export function neueAenderungen(gesehen) {
+  const bekannt = /^\d+(\.\d+)*$/.test(String(gesehen || ""));
+  return CHANGELOG.filter((e) => versionVergleich(e.v, APP_VERSION) <= 0 && (bekannt ? versionVergleich(e.v, gesehen) > 0 : e.v === APP_VERSION)).map((e) => e.t);
+}
+
 
 // Kachelfarben (seit 2.29): feste Palette heller Töne, damit Schrift und Zahlen lesbar bleiben.
 export const KACHEL_FARBEN = {

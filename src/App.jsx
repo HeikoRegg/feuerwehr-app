@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from "rea
 import { AlertTriangle, BellOff, FolderKanban, Gift, Gavel, ListTodo, ArrowLeft, Boxes, CalendarCheck, MessageCircle, BarChart3, Bell, Car, ClipboardPlus, ChevronDown, ChevronRight, ClipboardList, Eye, EyeOff, Flame, FolderOpen, KeyRound, Landmark, LayoutGrid, Lock, Megaphone, Pencil, Plus, Printer, RefreshCw, Settings, ShieldAlert, ShieldCheck, Sparkles, Stethoscope, Trash2, Truck, User, UserCog, Users, X } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import { JF_KOPF, LION_KOPF } from "./lib/icons";
-import { KACHEL_STANDARD_FARBEN, APP_NAME, APP_VERSION, ATEMSCHUTZ_UEBUNG_TYPES, BEREICHE, BEREICH_KEYS, CAPACITY_DEFAULT_CATEGORIES, CATEGORIES, CHANGELOG, GRUPPENFUEHRER_CATEGORIES, LKW_KLASSEN, PKW_KLASSEN, PRIORITIES } from "./lib/constants";
+import { KACHEL_STANDARD_FARBEN, APP_NAME, APP_VERSION, ATEMSCHUTZ_UEBUNG_TYPES, BEREICHE, BEREICH_KEYS, CAPACITY_DEFAULT_CATEGORIES, CATEGORIES, neueAenderungen, GRUPPENFUEHRER_CATEGORIES, LKW_KLASSEN, PKW_KLASSEN, PRIORITIES } from "./lib/constants";
 import { allesVergessen, hole, merke } from "./lib/zwischenspeicher";
 import { AtemschutzIcon, BereichIcon, HydrantIcon, JFFlammeIcon } from "./components/BereichIcon";
 import { atemschutzStatus, bewegungKandidaten, callServer, compressImage, currentYear, daysSince, daysUntil, emptyDraft, eventBereiche, eventImBereich, emptyNoticeDraft, emptyRosterEntry, emptySitzungDraft, emptyVehicle, erstelleMonatsplan, fmtDate, formatDateParts, matchesSearch, monatKey, monatLabel, normalizeBewegung, normalizeConfig, normalizeEvent, normalizeRosterEntry, normalizeSitzung, normalizeVehicle, nowTs, storageGetSafe, storageSetWithRetry, todayISO, uid } from "./lib/helpers";
@@ -644,11 +644,16 @@ export default function App() {
 
   const [manualRefreshing, setManualRefreshing] = useState(false);
   const [showWhatsNew, setShowWhatsNew] = useState(false);
+  const [neuListe, setNeuListe] = useState([]);
   useEffect(() => {
     if (phase !== "app") return;
     try {
       const seen = localStorage.getItem("ffw_seen_version");
-      if (seen !== APP_VERSION) setShowWhatsNew(true);
+      if (seen !== APP_VERSION) {
+        const liste = neueAenderungen(seen);
+        if (liste.length) { setNeuListe(liste); setShowWhatsNew(true); }
+        else localStorage.setItem("ffw_seen_version", APP_VERSION);
+      }
     } catch (e) {}
   }, [phase]);
   function dismissWhatsNew() { try { localStorage.setItem("ffw_seen_version", APP_VERSION); } catch (e) {} setShowWhatsNew(false); }
@@ -1982,7 +1987,7 @@ export default function App() {
             {/* Nur die Liste scrollt – der Knopf „Verstanden“ bleibt immer sichtbar. */}
             <div style={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", width: "100%", marginBottom: 14 }} data-testid="whatsnew-liste">
               <ul style={{ textAlign: "left", fontSize: 12.5, color: "#5C5F58", lineHeight: 1.6, paddingLeft: 18, margin: 0 }}>
-                {CHANGELOG.map((item, idx) => (<li key={idx}>{item}</li>))}
+                {neuListe.map((item, idx) => (<li key={idx}>{item}</li>))}
               </ul>
             </div>
             <button style={{ ...styles.saveBtn, width: "100%", flexShrink: 0 }} onClick={dismissWhatsNew}>Verstanden</button>
