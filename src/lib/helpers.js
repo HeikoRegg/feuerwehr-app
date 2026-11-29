@@ -201,6 +201,7 @@ export function totalHeadcount(ev) {
 export async function compressImage(file, maxSize = 1920, quality = 0.82) {
   try {
     if (!file || !file.type || !file.type.startsWith("image/") || /gif|svg/.test(file.type)) return file;
+    if (file.ffwScan) return file; // Scan aus dem Dokument-Scanner: schon zugeschnitten und fertig komprimiert
     let bitmap;
     try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
     catch (e) {

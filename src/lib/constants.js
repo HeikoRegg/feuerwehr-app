@@ -3,8 +3,11 @@ import React from "react";
 export const APP_NAME = "Feuerwehr Regglisweiler";
 // Offizielle Bezeichnung – steht auf allen Ausdrucken und PDFs.
 export const DRUCK_NAME = "Feuerwehr Dietenheim Abt. Regglisweiler";
-export const APP_VERSION = "2.40";
+export const APP_VERSION = "2.41";
 export const CHANGELOG = [
+  "Dokument-Scanner: Beim Foto-Hochladen in der Personalakte (Lehrgang-Nachweis) und bei der G26 erkennt die App das Blatt, schneidet es zu und zieht es gerade – die vier Ecken lassen sich mit dem Finger nachziehen, dazu Filter „Dokument“, „Schwarz-Weiß“ oder „Original“",
+  "Dein Profilbild oben auf der Startseite ist größer, damit man dich besser erkennt",
+  "Neue Deko-Motive: zu Ostern ein Korb mit drei bunten Eiern, in der Sommerpause ein Cocktail mit Schirmchen",
   "Adventskalender: vom 1. bis 24. Dezember jeden Tag ein Türchen mit Spruch, Fotos und Quizfrage – mit Zeitlimit, Punkten und Ranglisten für Einsatzabteilung und Jugendfeuerwehr",
   "Jahreszeiten-Deko: im Advent, an Ostern und in der Sommerpause ein kleines Motiv im Kopf, im Winter kurz Schnee beim Öffnen – über die Glocke für dich ausschaltbar",
   "Projekte: Bei „Wer sieht das Projekt?“ lassen sich Ausschuss und Beteiligte Personen zusammen anhaken",

@@ -1493,7 +1493,7 @@ export default function App() {
           </div>
         </div>
         <div style={styles.headerMe}>
-          <Avatar name={me} size={24} onClick={() => setProfilfotoDialog(me)} testId="kopf-avatar" /> Angemeldet als <strong>{me}</strong>
+          <Avatar name={me} size={38} onClick={() => setProfilfotoDialog(me)} testId="kopf-avatar" /> Angemeldet als <strong>{me}</strong>
           {isAdmin && <span style={styles.adminTagHeader}>Admin</span>}
           <button style={styles.switchLink} onClick={() => setPhase("name")}>wechseln</button>
           <button style={styles.switchLink} onClick={logout}>abmelden</button>

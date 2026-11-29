@@ -5,6 +5,7 @@ import { atemschutzStatus, daysSince, fmtDate, todayISO } from "../lib/helpers";
 import { styles } from "../lib/styles";
 import { useApp } from "../AppContext";
 import { ArztKontakt } from "../components/Shared";
+import { useDokumentScan } from "../components/DokumentScanner";
 
 // G26-Nachweisfoto: seit 2.29 im privaten Speicher – der Link kommt vom Server und gilt 1 Stunde.
 // (Alte Fotos mit öffentlicher Adresse werden bis zum automatischen Umzug noch direkt gezeigt.)
@@ -33,6 +34,7 @@ function G26Bild({ eintrag, breite, setLightboxSrc, callAuthed }) {
 // Kachel Atemschutz: G26.3, Streckendurchgang, Übung, Unterweisung, Admin-Übersicht
 export default function AtemschutzKachel() {
   const { callAuthed, config, roster, me, setConfirmResetG26Name, g26EditOpen, setG26EditOpen, g26DateInput, setG26DateInput, setLightboxSrc, myEntry, isAdmin, canEditAtemschutzUnterweisung, persistConfig, setStreckendurchgang, resetStreckendurchgang, setAtemschutzUebung, resetAtemschutzUebung, setAtemschutzUnterweisung, resetAtemschutzUnterweisung, saveG26Date, adminConfirmG26, g26PhotoUploading, uploadG26Photo, removeG26Photo, g26ReminderActive, exportAtemschutz, adminPendingG26 } = useApp();
+  const [scanStart, scanDialog] = useDokumentScan(); // Dokument-Scanner (seit 2.41)
   return (
               <div>
                 {myEntry && myEntry.atemschutz && (
@@ -58,10 +60,11 @@ export default function AtemschutzKachel() {
                       ) : (
                         <label style={styles.smallAddBtn}>
                           {g26PhotoUploading ? "Lädt hoch …" : <><Plus size={12} /> Foto hochladen</>}
-                          <input type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={(e) => { if (e.target.files[0]) uploadG26Photo(e.target.files[0]); }} />
+                          <input type="file" accept="image/*" capture="environment" data-testid="g26-foto-datei" style={{ display: "none" }} onChange={async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const g = await scanStart(f); if (g) uploadG26Photo(g); }} />
                         </label>
                       )}
                     </div>
+                    {scanDialog}
                   </div>
                 )}
 

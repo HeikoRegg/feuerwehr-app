@@ -8,6 +8,7 @@ import { styles } from "../lib/styles";
 import { bereiteFensterVor, oeffneBericht } from "../lib/bericht";
 import { SearchBox, AnrufKnopf, MailKnopf } from "../components/Shared";
 import { Avatar } from "../components/Profilfoto";
+import { useDokumentScan } from "../components/DokumentScanner";
 import { useApp } from "../AppContext";
 
 // ============================================================================
@@ -217,6 +218,8 @@ export default function PersonalakteView({ me, isAdmin, roster, config, callAuth
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
+  const [scanStart, scanDialog] = useDokumentScan(); // Dokument-Scanner (seit 2.41)
+  const [scanFuer, setScanFuer] = useState(null);
   const [overview, setOverview] = useState(null);
   const [errorText, setErrorText] = useState("");
   // Freischaltung für fremde Akten: gilt nur, solange diese Kachel offen ist.
@@ -630,8 +633,9 @@ export default function PersonalakteView({ me, isAdmin, roster, config, callAuth
                   {l.photoUrl && <img src={l.photoUrl} alt="Nachweis" style={{ width: 70, height: 50, objectFit: "cover", borderRadius: 4, border: "1px solid #E2DFD6", cursor: "zoom-in" }} onClick={() => onOpenPhoto(l.photoUrl)} />}
                   <label style={styles.smallAddBtn}>
                     {uploadingId === l.id ? "Lädt hoch …" : <><Plus size={12} /> {l.photoPath ? "Foto ersetzen" : "Nachweis-Foto"}</>}
-                    <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => { if (e.target.files[0]) uploadLehrgangFoto(l.id, e.target.files[0]); e.target.value = ""; }} />
+                    <input type="file" accept="image/*" data-testid={`lehrgang-foto-${l.id}`} style={{ display: "none" }} onChange={async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; setScanFuer(l.id); const g = await scanStart(f); setScanFuer(null); if (g) uploadLehrgangFoto(l.id, g); }} />
                   </label>
+                  {scanFuer === l.id && scanDialog}
                 </div>
               </div>
             ))}
