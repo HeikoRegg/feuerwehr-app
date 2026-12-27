@@ -469,7 +469,7 @@ export default function App() {
   // Adventskalender geschlossen: Türchen-Symbol in der Kopfzeile neu prüfen
   const adventWarOffen = useRef(false);
   useEffect(() => { if (showAdvent) adventWarOffen.current = true; else if (adventWarOffen.current) { adventWarOffen.current = false; ladeAdventStatus(); } }, [showAdvent]);
-  // Schnee kurz beim Öffnen der App (Dezember bis Februar), einmal je Start, nicht wenn die Deko ausgeschaltet ist
+  // Schnee kurz beim Öffnen der App (1. Dezember bis 6. Januar, seit 2.42), einmal je Start, nicht wenn die Deko ausgeschaltet ist
   useEffect(() => {
     if (phase !== "app" || !me || schneeGezeigt.current) return;
     schneeGezeigt.current = true;
@@ -1730,6 +1730,8 @@ export default function App() {
                     <>
                       <label style={{ ...styles.label, marginTop: 10 }}>Erinnerung wie viele Tage vorher?</label>
                       <input style={{ ...styles.input, width: 90 }} type="number" min="0" value={draft.anmeldeschlussReminderDays} onChange={(e) => { const v = e.target.value; setDraft({ ...draft, anmeldeschlussReminderDays: v === "" ? "" : parseInt(v) || "" }); }} onBlur={(e) => { if (!e.target.value) setDraft({ ...draft, anmeldeschlussReminderDays: 3 }); }} />
+                      <label style={{ ...styles.checkboxRow, marginTop: 10 }}><input type="checkbox" data-testid="termin-push-erinnerung" checked={!!draft.anmeldeschlussPush} onChange={(e) => setDraft({ ...draft, anmeldeschlussPush: e.target.checked })} /><span>Zusätzlich per Push erinnern – nur wer noch nicht zu- oder abgesagt hat</span></label>
+                      {draft.anmeldeschlussPush && <div style={{ fontSize: 10.5, color: "#8A8C86", marginTop: 4 }}>Der Push geht einmal an die Mitglieder der Bereiche dieses Termins, die noch nicht geantwortet haben – am Morgen ab 9 Uhr, {draft.anmeldeschlussReminderDays === 0 ? "am Tag des Anmeldeschlusses" : `${draft.anmeldeschlussReminderDays} ${draft.anmeldeschlussReminderDays === 1 ? "Tag" : "Tage"} vorher`}.</div>}
                     </>
                   )}
                   <div style={{ fontSize: 10.5, color: "#8A8C86", marginTop: 6 }}>Nach dem Anmeldeschluss ist Zu-/Absage für alle gesperrt. Kann hier jederzeit geändert werden.</div>

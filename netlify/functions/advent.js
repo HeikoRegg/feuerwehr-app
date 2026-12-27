@@ -1,5 +1,7 @@
 // netlify/functions/advent.js
 // Adventskalender mit Quiz (seit 2.40).
+// Seit 2.42: 30 Sekunden bei allen Fragen; Auflösung (richtig/falsch, Lösung, Punkte) erst am Tag nach dem Türchen;
+//            jede Gruppe sieht nur ihre eigene Rangliste (Admins beide).
 //  - Inhalte der 24 Türchen (Spruch, Quizfrage, Foto, Spielregeln) -> kv_store "advent" (pflegt nur der Admin)
 //  - Spielstände (geöffnet, Frage gestartet, Antwort, Punkte)      -> kv_store "adventSpiel"
 //  - Fotos                                                         -> privater Speicher "projekte", Ordner advent/
@@ -8,11 +10,15 @@
 // Regeln:
 //  - Türchen 1–24 öffnen sich am jeweiligen Dezembertag (deutsche Zeit); frühere Türchen bleiben offen.
 //  - Die Frage kommt erst mit „Frage starten“ aufs Handy (ohne Lösung). Der Server merkt sich die Startzeit und prüft
-//    beim Antworten das Zeitlimit (leicht 40 s, mittel 60 s, anspruchsvoll 80 s, dazu 5 s Puffer fürs Netz).
+//    beim Antworten das Zeitlimit (seit 2.42 bei allen Fragen 30 s, dazu 5 s Puffer fürs Netz).
 //    Jede Frage nur einmal; abgelaufen = keine Punkte.
 //  - Punkte (1/2/3) nur, wenn die Frage am Tag des Türchens gestartet wurde; später beantwortet = ohne Punkte.
-//  - Zwei Ranglisten: Einsatzabteilung und Jugendfeuerwehr (nur Jugend). Admins kennen die Lösungen und laufen
-//    außer Wertung. Gewinner ab dem 25. Dezember (Punktgleichheit = mehrere). Der Admin kann die Rangliste löschen.
+//  - Zwei Ranglisten: Einsatzabteilung und Jugendfeuerwehr (nur Jugend). Jeder sieht nur die Liste der eigenen Gruppe
+//    (seit 2.42), Admins beide. Admins kennen die Lösungen und laufen außer Wertung. Gewinner ab dem 25. Dezember
+//    (Punktgleichheit = mehrere). Der Admin kann die Rangliste löschen.
+//  - Auflösung erst am nächsten Tag (seit 2.42): Wer geantwortet hat, sieht zuerst nur „Antwort gespeichert“. Lösung,
+//    Info, Richtig/Falsch und Punkte (auch in Kalender und Rangliste) gibt es erst, wenn das Türchen vom Tag davor ist
+//    (t < heute); Admins sehen alles sofort. Sonst könnte der Erste die richtige Antwort weitergeben.
 //  - Einmalige Ankündigung per Push am 30. November ab 18 Uhr (pruefeAdventAnkuendigung, stündliche Funktion).
 //    Keine weiteren Pushs.
 
@@ -123,10 +129,12 @@ function abgelaufen(e, q, jetzt) {
   return jetzt - Date.parse(e.gestartet) > (sek + PUFFER_SEK) * 1000;
 }
 
-function ranglisten(spiel, lage) {
+// `sichtbar(tag)`: Punkte und richtige Antworten zählen nur für Türchen, die schon aufgelöst sind (seit 2.42).
+function ranglisten(spiel, lage, sichtbar = () => true) {
   const zeilen = Object.entries(spiel.spieler || {}).map(([name, tage]) => {
-    const werte = Object.values(tage || {});
-    return { name, punkte: werte.reduce((s, e) => s + (Number(e.punkte) || 0), 0), richtig: werte.filter((e) => e.richtig).length, beantwortet: werte.filter((e) => e.gestartet).length };
+    const alle = Object.entries(tage || {});
+    const werte = alle.filter(([t]) => sichtbar(Number(t))).map(([, e]) => e);
+    return { name, punkte: werte.reduce((s, e) => s + (Number(e.punkte) || 0), 0), richtig: werte.filter((e) => e.richtig).length, beantwortet: alle.filter(([, e]) => e.gestartet).length };
   }).filter((z) => z.beantwortet > 0 && !lage.gesperrt.has(z.name) && lage.liste.some((r) => r.name === z.name));
   const sortiere = (l) => {
     const s = [...l].sort((a, b) => b.punkte - a.punkte || b.richtig - a.richtig || a.name.localeCompare(b.name, "de"));
@@ -156,7 +164,7 @@ const gemischt = (q) => reihenfolge(q.id).map((i) => q.antworten[i]);
 const anzeigeIndex = (q, original) => (original === null || original === undefined ? null : reihenfolge(q.id).indexOf(original));
 
 // Quizteil eines Türchens für eine Person – ohne Lösung, solange nicht beantwortet.
-function quizSicht(q, e, jahr, tag, jetzt) {
+function quizSicht(q, e, jahr, tag, jetzt, aufgeloest = true) {
   if (!q) return null;
   const st = STUFEN[q.stufe] || STUFEN.leicht;
   const basis = { stufe: q.stufe, stufeName: st.name, sekunden: st.sekunden, punkte: st.punkte, kat: q.kat };
@@ -165,6 +173,11 @@ function quizSicht(q, e, jahr, tag, jetzt) {
   if (!fertig) {
     const rest = Math.max(0, Math.ceil(st.sekunden - (jetzt - Date.parse(e.gestartet)) / 1000));
     return { ...basis, zustand: "laeuft", rest, frage: q.frage, antworten: gemischt(q), mitPunkten: !!e.zaehlt };
+  }
+  // Noch nicht aufgelöst: Frage und eigene Antwort ja, aber keine Lösung, kein Richtig/Falsch, keine Punkte
+  if (!aufgeloest) {
+    return { ...basis, zustand: "gespeichert", frage: q.frage, antworten: gemischt(q), meine: anzeigeIndex(q, e.antwort),
+      zuSpaet: e.antwort === undefined || e.antwort === null, mitPunkten: !!e.zaehlt };
   }
   return { ...basis, zustand: "fertig", frage: q.frage, antworten: gemischt(q), meine: anzeigeIndex(q, e.antwort), loesung: anzeigeIndex(q, q.richtig), info: q.info || "",
     richtig: !!e.richtig, punkteBekommen: Number(e.punkte) || 0, zuSpaet: e.antwort === undefined || e.antwort === null, mitPunkten: !!e.zaehlt };
@@ -210,6 +223,8 @@ export async function handler(event) {
     const nurAdmin = () => { if (!lage.admin) throw fehler(403, "Den Adventskalender pflegt nur der Admin."); };
     const darfTuer = (t) => Number.isInteger(t) && t >= 1 && t <= 24 && (t <= heute || lage.admin);
     const tagNr = () => { const t = Number(body.tag); if (!darfTuer(t)) throw fehler(403, "Dieses Türchen ist noch zu."); return t; };
+    // Seit 2.42: Auflösung erst ab dem Tag nach dem Türchen (Admins sofort)
+    const aufgeloest = (t) => lage.admin || t < heute;
 
     // Kleiner Stand für die Kopfzeile: Dezember? Heutiges Türchen schon offen?
     if (action === "status") {
@@ -228,13 +243,17 @@ export async function handler(event) {
         const e = meine[t] || null;
         tage.push({ tag: t, offen: t <= heute, geoeffnet: !!(e && e.geoeffnet), hatQuiz: !!q, hatFoto: !!tu.fotoPath,
           beantwortet: !!(e && e.gestartet && (e.antwort !== undefined && e.antwort !== null || e.abgelaufen || (q && abgelaufen(e, q, jetzt)))),
-          richtig: !!(e && e.richtig), punkte: e ? Number(e.punkte) || 0 : 0 });
+          aufgeloest: aufgeloest(t),
+          richtig: aufgeloest(t) && !!(e && e.richtig), punkte: aufgeloest(t) && e ? Number(e.punkte) || 0 : 0 });
       }
-      const rl = ranglisten(spiel, lage);
+      const gr = lage.gruppe(ich);
+      const alle = ranglisten(spiel, lage, aufgeloest);
+      // Jede Gruppe sieht nur ihre eigene Liste (Admins beide); „Außer Wertung“ nur die Admins der eigenen Gruppe
+      const rl = lage.admin ? alle : { [gr]: alle[gr], ausserWertung: alle.ausserWertung.filter((z) => lage.gruppe(z.name) === gr) };
       const vorbei = heute >= 25;
-      return json(200, { jahr, heute, admin: lage.admin, gruppe: lage.gruppe(ich), regeln: regelnVon(cfg), tage, ranglisten: rl,
-        gewinner: vorbei ? { ea: gewinnerVon(rl.ea), jf: gewinnerVon(rl.jf) } : null,
-        meinePunkte: Object.values(meine).reduce((s, e) => s + (Number(e.punkte) || 0), 0) });
+      return json(200, { jahr, heute, admin: lage.admin, gruppe: gr, regeln: regelnVon(cfg), tage, ranglisten: rl,
+        gewinner: vorbei ? (lage.admin ? { ea: gewinnerVon(alle.ea), jf: gewinnerVon(alle.jf) } : { [gr]: gewinnerVon(alle[gr]) }) : null,
+        meinePunkte: Object.entries(meine).filter(([t]) => aufgeloest(Number(t))).reduce((s, [, e]) => s + (Number(e.punkte) || 0), 0) });
     }
 
     if (action === "tuer") {
@@ -253,7 +272,7 @@ export async function handler(event) {
         }, leerSpiel(jahr));
         e = (spiel.spieler[ich] || {})[t] || null;
       }
-      return json(200, { tag: t, spruch: tu.spruch || "", fotoText: tu.fotoText || "", foto: await fotoLink(tu.fotoPath), quiz: quizSicht(q, e, jahr, t, jetzt), vorschau: t > heute });
+      return json(200, { tag: t, spruch: tu.spruch || "", fotoText: tu.fotoText || "", foto: await fotoLink(tu.fotoPath), quiz: quizSicht(q, e, jahr, t, jetzt, aufgeloest(t)), vorschau: t > heute });
     }
 
     if (action === "starten") {
@@ -271,7 +290,7 @@ export async function handler(event) {
         else if (abgelaufen(x, q, jetzt)) { x.abgelaufen = true; x.punkte = 0; x.richtig = false; }
         return sp;
       }, leerSpiel(jahr));
-      return json(200, { quiz: quizSicht(q, spiel.spieler[ich][t], jahr, t, jetzt) });
+      return json(200, { quiz: quizSicht(q, spiel.spieler[ich][t], jahr, t, jetzt, aufgeloest(t)) });
     }
 
     if (action === "antworten") {
@@ -294,7 +313,7 @@ export async function handler(event) {
         x.punkte = x.richtig && x.zaehlt ? (STUFEN[q.stufe] || STUFEN.leicht).punkte : 0;
         return sp;
       }, leerSpiel(jahr));
-      return json(200, { quiz: quizSicht(q, spiel.spieler[ich][t], jahr, t, jetzt) });
+      return json(200, { quiz: quizSicht(q, spiel.spieler[ich][t], jahr, t, jetzt, aufgeloest(t)) });
     }
 
     // ---------- Admin ----------

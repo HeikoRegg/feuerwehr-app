@@ -27,7 +27,7 @@ export const eventImBereich = (ev, bereiche) => eventBereiche(ev).some((b) => be
 export const emptyDraft = (bereich) => ({
   id: null, title: "", date: todayISO(), time: bereich === "jugendfeuerwehr" ? "18:00" : "20:00", location: "", category: "uebung", notes: "", bereich: bereich || "", bereiche: bereich ? [bereich] : [],
   capacityMode: false, capacityNeeded: 3, namesVisible: true, gruppenfuehrer: "",
-  anmeldeschluss: "", anmeldeschlussReminderDays: 3,
+  anmeldeschluss: "", anmeldeschlussReminderDays: 3, anmeldeschlussPush: false,
 });
 export const emptyNoticeDraft = () => ({ id: null, text: "", priority: "info", expiryDate: inNDays(7), bereich: "" });
 export const emptyRosterEntry = (name, hasPin) => ({
@@ -139,7 +139,7 @@ export function normalizeRosterEntry(r) {
 }
 export function normalizeEvent(e) {
   const ts = e.createdAt || Date.now();
-  return { responses: {}, signups: {}, capacityNeeded: 1, anwesenheit: {}, guests: {}, anmeldeschluss: "", anmeldeschlussReminderDays: 3, ...e, createdAt: ts, updatedAt: e.updatedAt || ts };
+  return { responses: {}, signups: {}, capacityNeeded: 1, anwesenheit: {}, guests: {}, anmeldeschluss: "", anmeldeschlussReminderDays: 3, anmeldeschlussPush: false, ...e, createdAt: ts, updatedAt: e.updatedAt || ts };
 }
 export function normalizeSitzung(s) {
   const ts = s.createdAt || Date.now();

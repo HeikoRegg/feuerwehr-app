@@ -1,8 +1,8 @@
 // Jahreszeiten-Deko (seit 2.40): ergibt sich nur aus dem Datum, keine Pflege nötig.
-//  - Advent/Weihnachten: 1.–26. Dezember (Mütze am Löwen, Tannenbaum)
+//  - Advent/Weihnachten: 1. Dezember bis 6. Januar (Mütze am Löwen, Tannenbaum) – seit 2.42 bis Heilige Drei Könige
 //  - Ostern: Palmsonntag bis Ostermontag (Hase mit Ostereiern)
 //  - Sommerpause: ganzer August (Sonne und Palme)
-//  - Schnee kurz beim Öffnen der App: Dezember bis Februar
+//  - Schnee kurz beim Öffnen der App: 1. Dezember bis 6. Januar (seit 2.42, vorher bis Februar)
 // Jeder kann die Deko für sich ausschalten (Glocke → „Deko ausschalten“, gespeichert auf dem Handy).
 
 // Ostersonntag nach der Gaußschen Osterformel (gregorianisch)
@@ -19,14 +19,15 @@ const tagNummer = (d) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.ge
 export function saison(jetzt = new Date()) {
   const m = jetzt.getMonth() + 1, t = jetzt.getDate();
   let motiv = null;
-  if (m === 12 && t <= 26) motiv = "advent";
+  const weihnachtszeit = m === 12 || (m === 1 && t <= 6);
+  if (weihnachtszeit) motiv = "advent";
   else if (m === 8) motiv = "sommer";
   else {
     const ostern = tagNummer(osterSonntag(jetzt.getFullYear()));
     const heute = tagNummer(jetzt);
     if (heute >= ostern - 7 && heute <= ostern + 1) motiv = "ostern";
   }
-  return { motiv, schnee: m === 12 || m === 1 || m === 2 };
+  return { motiv, schnee: weihnachtszeit };
 }
 
 // Adventskalender-Zeitraum auf dem Handy (der Server prüft die Türchen selbst nach deutscher Zeit)

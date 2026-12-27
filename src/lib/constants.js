@@ -3,9 +3,12 @@ import React from "react";
 export const APP_NAME = "Feuerwehr Regglisweiler";
 // Offizielle Bezeichnung – steht auf allen Ausdrucken und PDFs.
 export const DRUCK_NAME = "Feuerwehr Dietenheim Abt. Regglisweiler";
-export const APP_VERSION = "2.41";
+export const APP_VERSION = "2.42";
 // Änderungsliste („Was ist neu“): je Eintrag die Version, in der er dazukam. Gezeigt wird nur, was seit der zuletzt gesehenen Version neu ist.
 export const CHANGELOG = [
+  { v: "2.42", t: "Termine mit Anmeldeschluss: Beim Anlegen lässt sich eine Push-Erinnerung einschalten – sie geht nur an die, die noch nicht zu- oder abgesagt haben (wie viele Tage vorher, stellt der Ersteller ein)" },
+  { v: "2.42", t: "Adventskalender: Ob deine Antwort richtig war, siehst du erst am nächsten Tag – so kann niemand die Lösung weitergeben. Dazu 30 Sekunden bei allen Fragen, 30 neue anspruchsvolle Fragen und jede Gruppe sieht nur ihre eigene Rangliste" },
+  { v: "2.42", t: "Weihnachtsdeko: Mütze, Tannenbaum und Schnee gibt es jetzt bis zum 6. Januar (danach bis zum nächsten Dezember kein Schnee mehr)" },
   { v: "2.41", t: "Dokument-Scanner: Beim Foto-Hochladen in der Personalakte (Lehrgang-Nachweis) und bei der G26 erkennt die App das Blatt, schneidet es zu und zieht es gerade – die vier Ecken lassen sich mit dem Finger nachziehen, dazu Filter „Dokument“, „Schwarz-Weiß“ oder „Original“" },
   { v: "2.41", t: "Dein Profilbild oben auf der Startseite ist größer, damit man dich besser erkennt" },
   { v: "2.41", t: "Neue Deko-Motive: zu Ostern ein Korb mit drei bunten Eiern, in der Sommerpause ein Cocktail mit Schirmchen" },

@@ -1,12 +1,12 @@
 // netlify/functions/adventFragen.js
-// Fragenpool und Sprüche für den Adventskalender (seit 2.40). Bleibt auf dem Server – die Lösungen kommen nie vorab
+// Fragenpool und Sprüche für den Adventskalender (seit 2.40; seit 2.42 30 Sekunden bei allen Fragen, 30 neue anspruchsvolle Fragen). Bleibt auf dem Server – die Lösungen kommen nie vorab
 // aufs Handy. Der Admin wählt daraus die 24 Türchen (oder lässt auslosen) und kann eigene Fragen anlegen.
 // kat: "feuerwehr" | "weihnachten" · stufe: "leicht" | "mittel" | "schwer" · richtig: Index in antworten (0–2)
 
 export const STUFEN = {
-  leicht: { name: "leicht", sekunden: 40, punkte: 1 },
-  mittel: { name: "mittel", sekunden: 60, punkte: 2 },
-  schwer: { name: "anspruchsvoll", sekunden: 80, punkte: 3 },
+  leicht: { name: "leicht", sekunden: 30, punkte: 1 },
+  mittel: { name: "mittel", sekunden: 30, punkte: 2 },
+  schwer: { name: "anspruchsvoll", sekunden: 30, punkte: 3 },
 };
 
 const f = (id, kat, stufe, frage, antworten, richtig, info = "") => ({ id, kat, stufe, frage, antworten, richtig, info });
@@ -65,6 +65,21 @@ export const FRAGEN = [
   f("fs14", "feuerwehr", "schwer", "Aus welchen Schritten besteht der Führungsvorgang nach FwDV 100?", ["Lagefeststellung, Planung, Befehlsgebung", "Erkunden, Retten, Löschen", "Alarmieren, Ausrücken, Melden"], 0),
   f("fs15", "feuerwehr", "schwer", "Wie nennt man die explosionsartige Verbrennung, wenn in einen heißen, sauerstoffarmen Raum plötzlich Luft gelangt?", ["Rollover", "Backdraft", "Flashover"], 1),
   f("fs16", "feuerwehr", "schwer", "Wie viel Löschwasser muss ein genormtes LF 10 mindestens mitführen?", ["600 l", "1.200 l", "3.000 l"], 1),
+  f("fs17", "feuerwehr", "schwer", "Welchen Durchmesser hat ein A-Schlauch (Saugschlauch)?", ["75 mm", "110 mm", "42 mm"], 1, "B-Schläuche haben 75 mm, C-Schläuche 42 mm."),
+  f("fs18", "feuerwehr", "schwer", "Was bedeutet die Ziffer 8 am Anfang einer Gefahrnummer auf der orangefarbenen Warntafel?", ["Giftig", "Brandfördernd", "Ätzend"], 2),
+  f("fs19", "feuerwehr", "schwer", "Was bedeutet die Gefahrnummer „23“ auf der Warntafel?", ["Entzündbares Gas", "Giftige Flüssigkeit", "Ätzender Feststoff"], 0),
+  f("fs20", "feuerwehr", "schwer", "Was bedeutet es, wenn eine Ziffer der Gefahrnummer verdoppelt ist, zum Beispiel „66“?", ["Zwei verschiedene Stoffe", "Doppelte Menge des Stoffes", "Zunahme der Gefahr"], 2),
+  f("fs21", "feuerwehr", "schwer", "Welche Feuerwehr-Dienstvorschrift regelt die Ausbildung der Freiwilligen Feuerwehren?", ["FwDV 1", "FwDV 2", "FwDV 8"], 1, "Die FwDV 8 betrifft das Tauchen."),
+  f("fs22", "feuerwehr", "schwer", "Wie lang ist ein A-Saugschlauch üblicherweise?", ["5 m", "10 m", "1,6 m"], 2),
+  f("fs23", "feuerwehr", "schwer", "Was bedeutet die Bezeichnung „FPN 10-1000“ bei einer Feuerlöschkreiselpumpe?", ["Nenndruck 10 bar, Nennförderstrom 1.000 l/min", "Nennförderstrom 10 l/min, Nenndruck 1.000 bar", "Förderhöhe 10 m, Tankinhalt 1.000 l"], 0),
+  f("fs24", "feuerwehr", "schwer", "In welchem Verhältnis erfolgen bei der Wiederbelebung Erwachsener Herzdruckmassage und Beatmung?", ["15:2", "5:1", "30:2"], 2),
+  f("fs25", "feuerwehr", "schwer", "Wie tief wird der Brustkorb eines Erwachsenen bei der Herzdruckmassage eingedrückt?", ["2 bis 3 cm", "5 bis 6 cm", "8 bis 10 cm"], 1),
+  f("fs26", "feuerwehr", "schwer", "Wie hoch ist die Zündtemperatur von Holz ungefähr?", ["ca. 100 °C", "ca. 800 °C", "ca. 250 bis 300 °C"], 2),
+  f("fs27", "feuerwehr", "schwer", "Wie hoch ist die untere Explosionsgrenze von Propan in Luft ungefähr?", ["ca. 2 Vol.-%", "ca. 15 Vol.-%", "ca. 30 Vol.-%"], 0),
+  f("fs28", "feuerwehr", "schwer", "In welcher Stadt steht die Landesfeuerwehrschule Baden-Württemberg?", ["Stuttgart", "Ulm", "Bruchsal"], 2),
+  f("fs29", "feuerwehr", "schwer", "In welchem Abstand ist für Atemschutzgeräteträger bis 50 Jahre die Untersuchung G 26.3 vorgesehen?", ["Jedes Jahr", "Alle 3 Jahre", "Alle 5 Jahre"], 1, "Ab 50 Jahren ist sie jährlich fällig."),
+  f("fs30", "feuerwehr", "schwer", "Welchen Mindest-Fließdruck soll ein Hydrant bei der Löschwasserentnahme nach DVGW-Regel haben?", ["0,5 bar", "5 bar", "1,5 bar"], 2),
+  f("fs31", "feuerwehr", "schwer", "Was bedeutet die Zahl auf einem Hydrantenschild „H 100“?", ["Entfernung zum Hydranten in m", "Druck in bar", "Nennweite der Leitung in mm"], 2),
 
   // ---------- Weihnachten und Advent ----------
   f("wl01", "weihnachten", "leicht", "Wie viele Kerzen hat ein klassischer Adventskranz?", ["3", "4", "7"], 1),
@@ -91,6 +106,21 @@ export const FRAGEN = [
   f("ws03", "weihnachten", "schwer", "Woran erkennt man, dass eine Lichterkette für draußen geeignet ist?", ["Am CE-Zeichen allein", "An der Schutzart mindestens IP44", "An der Farbe des Kabels"], 1),
   f("ws04", "weihnachten", "schwer", "Wofür steht „C+M+B“, das die Sternsinger an die Tür schreiben?", ["Christus mansionem benedicat", "Caspar, Melchior, Bernhard", "Christ, Maria, Bethlehem"], 0, "„Christus segne dieses Haus“ – oft auch als Caspar, Melchior, Balthasar gedeutet."),
   f("ws05", "weihnachten", "schwer", "Was ist der früheste mögliche Termin für den 1. Advent?", ["27. November", "30. November", "1. Dezember"], 0),
+  f("ws06", "weihnachten", "schwer", "Wann erschien Charles Dickens’ „A Christmas Carol“?", ["1813", "1843", "1873"], 1),
+  f("ws07", "weihnachten", "schwer", "Wer schrieb den Text zu „Stille Nacht, heilige Nacht“?", ["Franz Xaver Gruber", "Mozart", "Joseph Mohr"], 2, "Die Melodie stammt von Franz Xaver Gruber."),
+  f("ws08", "weihnachten", "schwer", "Wer schrieb das Weihnachtslied „Vom Himmel hoch, da komm ich her“?", ["Martin Luther", "Paul Gerhardt", "Joseph Mohr"], 0),
+  f("ws09", "weihnachten", "schwer", "An welchem Tag feiert die Russisch-Orthodoxe Kirche Weihnachten?", ["6. Januar", "7. Januar", "19. Januar"], 1),
+  f("ws10", "weihnachten", "schwer", "Aus wie vielen Kantaten besteht Bachs Weihnachtsoratorium?", ["3", "12", "6"], 2),
+  f("ws11", "weihnachten", "schwer", "Wie heißt der 26. Dezember im Kirchenjahr?", ["Barbaratag", "Stephanstag", "Lichtmess"], 1),
+  f("ws12", "weihnachten", "schwer", "In welchem Jahr erschien „Last Christmas“ von Wham!?", ["1974", "1984", "1994"], 1),
+  f("ws13", "weihnachten", "schwer", "In welchem Jahr kam „Kevin – Allein zu Haus“ in die Kinos?", ["1990", "1985", "1995"], 0),
+  f("ws14", "weihnachten", "schwer", "Aus welchem Land stammt der Weihnachtsstern ursprünglich?", ["Brasilien", "Spanien", "Mexiko"], 2),
+  f("ws15", "weihnachten", "schwer", "In welchem Bundesland liegt das Weihnachtspostamt Himmelpfort?", ["Brandenburg", "Thüringen", "Sachsen"], 0),
+  f("ws16", "weihnachten", "schwer", "Welcher US-Bundesstaat erklärte 1836 als erster Weihnachten zum offiziellen Feiertag?", ["New York", "Texas", "Alabama"], 2),
+  f("ws17", "weihnachten", "schwer", "Was ist der späteste mögliche Termin für den 4. Advent?", ["22. Dezember", "23. Dezember", "24. Dezember"], 2),
+  f("ws18", "weihnachten", "schwer", "Welches Gebäck mit kandierten Früchten und Rosinen stammt aus Mailand?", ["Pandoro", "Panettone", "Stollen"], 1),
+  f("ws19", "weihnachten", "schwer", "Wer sang 1942 den Welthit „White Christmas“?", ["Frank Sinatra", "Elvis Presley", "Bing Crosby"], 2),
+  f("ws20", "weihnachten", "schwer", "Von wem stammt das Ballett „Der Nussknacker“?", ["Tschaikowsky", "Prokofjew", "Strauss"], 0),
 ];
 
 // Sprüche – je Türchen einer (die letzten sind Vorrat für das nächste Jahr).
@@ -129,9 +159,10 @@ export const SPRUECHE = [
 
 export const REGELN_STANDARD = [
   "Vom 1. bis 24. Dezember öffnet sich jeden Tag ein Türchen – mit einem Spruch, manchmal einem Foto und meistens einer Quizfrage.",
-  "Die Frage erscheint erst, wenn du auf „Frage starten“ tippst. Dann läuft die Zeit: leichte Fragen 40 Sekunden, mittlere 60 Sekunden, anspruchsvolle 80 Sekunden.",
+  "Die Frage erscheint erst, wenn du auf „Frage starten“ tippst. Dann läuft die Zeit: bei jeder Frage 30 Sekunden.",
   "Jede Frage kann nur einmal gestartet werden. Wer die App schließt oder die Zeit verstreichen lässt, bekommt für diese Frage keine Punkte.",
   "Punkte: leicht 1, mittel 2, anspruchsvoll 3 – aber nur, wenn du die Frage am Tag des Türchens beantwortest. Verpasste Türchen kannst du später noch öffnen und beantworten, dann ohne Punkte.",
-  "Es gibt zwei Ranglisten: Einsatzabteilung und Jugendfeuerwehr. Ab dem 25. Dezember stehen dort die Gewinner (bei Punktgleichheit mehrere).",
+  "Ob deine Antwort richtig war, erfährst du erst am nächsten Tag. Dann siehst du die Auflösung und die Punkte, und erst dann zählen sie auch in der Rangliste.",
+  "Es gibt zwei Ranglisten: Einsatzabteilung und Jugendfeuerwehr. Du siehst nur die Rangliste deiner eigenen Gruppe. Ab dem 25. Dezember stehen dort die Gewinner (bei Punktgleichheit mehrere).",
   "Die Weihnachtsdeko in der App kannst du über die Glocke oben für dich ausschalten.",
 ].join("\n\n");

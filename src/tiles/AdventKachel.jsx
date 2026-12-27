@@ -1,6 +1,6 @@
 // Kachel „Adventskalender“ (seit 2.40): 24 Türchen mit Spruch, Foto und Quizfrage, Punkte und Ranglisten
 // (Einsatzabteilung / Jugendfeuerwehr). Die Regeln prüft der Server (netlify/functions/advent.js) – die Lösung kommt
-// erst nach der Antwort aufs Handy. Pflegen (Inhalte, Fotos, Fragen, Rangliste löschen) darf nur der Admin.
+// seit 2.42 erst am Tag nach dem Türchen aufs Handy; jede Gruppe sieht nur ihre eigene Rangliste (Admins beide). Pflegen (Inhalte, Fotos, Fragen, Rangliste löschen) darf nur der Admin.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Gift, Info, Lock, Pencil, Plus, RefreshCw, Trash2, Trophy, X } from "lucide-react";
 import { useApp } from "../AppContext";
@@ -124,6 +124,25 @@ function Quiz({ tag, quiz, setQuiz, vorschau }) {
       </div>
     );
   }
+  if (quiz.zustand === "gespeichert") {
+    return (
+      <div data-testid="quiz-gespeichert">
+        {kopf}
+        <div style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.4, margin: "10px 0 8px" }}>{quiz.frage}</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {quiz.antworten.map((a, i) => (
+            <div key={i} data-testid={`quiz-gespeichert-${i}`} style={{ fontSize: 13.5, padding: "8px 11px", borderRadius: 9, display: "flex", gap: 8, alignItems: "flex-start",
+              background: i === quiz.meine ? "#EAF1FB" : "#F6F4EF", border: `1px solid ${i === quiz.meine ? "#9DB8DC" : "#E6E3DA"}` }}>
+              <b>{BUCHSTABE[i]}</b><span style={{ flex: 1 }}>{a}</span>{i === quiz.meine ? <span style={{ ...klein, color: "#2F5C99", fontWeight: 600 }}>deine Antwort</span> : null}
+            </div>
+          ))}
+        </div>
+        <div data-testid="quiz-aufloesung-morgen" style={{ fontSize: 13.5, fontWeight: 600, marginTop: 10, color: "#2F5C99" }}>
+          {quiz.zuSpaet ? "⏰ Die Zeit ist abgelaufen – diesmal keine Punkte. Die richtige Antwort gibt es morgen." : "✅ Antwort gespeichert – die Auflösung und deine Punkte gibt es morgen."}
+        </div>
+      </div>
+    );
+  }
   // fertig
   return (
     <div data-testid="quiz-fertig">
@@ -189,13 +208,18 @@ function TuerAnsicht({ tag, onClose }) {
 }
 
 function Rangliste({ daten, ich, gewinner }) {
-  const [tab, setTab] = useState(daten.gruppe === "jf" ? "jf" : "ea");
+  // Seit 2.42: Jede Gruppe sieht nur ihre eigene Rangliste, nur Admins haben beide Reiter
+  const eigene = daten.gruppe === "jf" ? "jf" : "ea";
+  const [tabWahl, setTab] = useState(eigene);
+  const tab = daten.admin ? tabWahl : eigene;
   const liste = daten.ranglisten[tab] || [];
   const sieger = gewinner ? gewinner[tab] || [] : [];
   return (
     <div data-testid="advent-rangliste" style={{ marginTop: 18 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: 13, letterSpacing: 0.5, color: "#5C5F58" }}><Trophy size={15} color={GOLD} /> RANGLISTE</div>
-      <div style={{ display: "flex", gap: 6, margin: "8px 0" }}>
+      {!daten.admin && <div data-testid="rangliste-gruppe" style={{ ...klein, margin: "4px 0 8px" }}>{tab === "jf" ? "Jugendfeuerwehr" : "Einsatzabteilung"}</div>}
+      {daten.heute >= 1 && daten.heute <= 24 && <div style={{ ...klein, margin: "0 0 8px" }}>Die Punkte von heute zählen erst ab morgen mit.</div>}
+      <div style={{ display: daten.admin ? "flex" : "none", gap: 6, margin: "8px 0" }}>
         {[["ea", "Einsatzabteilung"], ["jf", "Jugendfeuerwehr"]].map(([k, l]) => (
           <button key={k} data-testid={`rangliste-${k}`} onClick={() => setTab(k)} style={{ ...styles.categoryChip, background: tab === k ? GRUEN : "#F3F1EC", color: tab === k ? "white" : "#5C5F58", borderColor: tab === k ? GRUEN : "#E2DFD6" }}>{l}</button>
         ))}
@@ -249,7 +273,7 @@ function FrageFormular({ start, onClose, onSaved }) {
           <label style={styles.label}>Thema und Schwierigkeit</label>
           <div style={{ display: "flex", gap: 8 }}>
             <select style={{ ...styles.input, flex: 1 }} value={f.kat} onChange={(e) => set("kat", e.target.value)}><option value="feuerwehr">Feuerwehr</option><option value="weihnachten">Weihnachten</option></select>
-            <select style={{ ...styles.input, flex: 1 }} data-testid="frage-stufe" value={f.stufe} onChange={(e) => set("stufe", e.target.value)}><option value="leicht">leicht (40 s, 1 P)</option><option value="mittel">mittel (60 s, 2 P)</option><option value="schwer">anspruchsvoll (80 s, 3 P)</option></select>
+            <select style={{ ...styles.input, flex: 1 }} data-testid="frage-stufe" value={f.stufe} onChange={(e) => set("stufe", e.target.value)}><option value="leicht">leicht (30 s, 1 P)</option><option value="mittel">mittel (30 s, 2 P)</option><option value="schwer">anspruchsvoll (30 s, 3 P)</option></select>
           </div>
           <label style={styles.label}>Frage</label>
           <textarea style={{ ...styles.input, minHeight: 60 }} data-testid="frage-text" maxLength={400} value={f.frage} onChange={(e) => set("frage", e.target.value)} />
@@ -423,7 +447,7 @@ export default function AdventKachel() {
         <>
           <div style={{ ...klein, marginBottom: 10 }}>
             {d.heute === 0 ? "Der Kalender startet am 1. Dezember." : d.heute > 24 ? "Alle Türchen sind offen – frohe Weihnachten!" : `Heute ist Türchen ${d.heute} dran.`}
-            {" "}Deine Punkte: <b data-testid="advent-meine-punkte">{d.meinePunkte}</b>
+            {" "}Deine Punkte: <b data-testid="advent-meine-punkte">{d.meinePunkte}</b>{d.heute >= 1 && d.heute <= 24 ? " (ohne heute – die Auflösung gibt es immer erst am nächsten Tag)" : ""}
           </div>
           <div data-testid="advent-raster" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, padding: 10, borderRadius: 14,
             background: "radial-gradient(circle at 20% 10%, #2F7A50 0%, #1F5E3B 55%, #17462C 100%)", boxShadow: "inset 0 0 0 2px rgba(255,255,255,0.08)" }}>
@@ -439,7 +463,7 @@ export default function AdventKachel() {
                     color: x.geoeffnet ? GRUEN : "white", fontWeight: 800, fontSize: 19, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
                     boxShadow: heute && !x.geoeffnet ? "0 0 12px rgba(232,163,61,0.8)" : "none", opacity: zu && !d.admin ? 0.7 : 1 }}>
                   <span>{t}</span>
-                  {zu ? <Lock size={11} color="rgba(255,255,255,0.7)" /> : x.beantwortet ? <span style={{ fontSize: 10, fontWeight: 700, color: x.richtig ? "#2E7D4F" : ROT }}>{x.richtig ? (x.punkte ? `+${x.punkte}` : "✓") : "✗"}</span>
+                  {zu ? <Lock size={11} color="rgba(255,255,255,0.7)" /> : x.beantwortet && !x.aufgeloest ? <span data-testid={`tuer-wartet-${t}`} style={{ fontSize: 10, fontWeight: 700 }}>⏳</span> : x.beantwortet ? <span style={{ fontSize: 10, fontWeight: 700, color: x.richtig ? "#2E7D4F" : ROT }}>{x.richtig ? (x.punkte ? `+${x.punkte}` : "✓") : "✗"}</span>
                     : x.geoeffnet ? <Gift size={11} color={GRUEN} /> : x.hatQuiz ? <span style={{ fontSize: 9.5, fontWeight: 600, opacity: 0.85 }}>Quiz</span> : null}
                 </button>
               );
